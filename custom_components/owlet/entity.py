@@ -34,5 +34,5 @@ class OwletBaseEntity(CoordinatorEntity[OwletCoordinator], Entity):
             manufacturer="Owlet Baby Care",
             model=getattr(self.sock, "model", None),
             sw_version=getattr(self.sock, "sw_version", None),
-            hw_version=getattr(self.sock, "hw_version", "3r8"),
+            hw_version=getattr(self.sock, "hw_version", None),
         )

@@ -102,7 +102,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up the owlet sensors from config entry."""
 
-    coordinators: OwletCoordinator = hass.data[DOMAIN][config_entry.entry_id].values()
+    coordinators: list[OwletCoordinator] = list(
+        hass.data[DOMAIN][config_entry.entry_id].values()
+    )
 
     sensors = []
     for coordinator in coordinators:

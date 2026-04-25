@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from datetime import timedelta
 from typing import Any
 
 from pyowletapi.sock import Sock
@@ -18,7 +17,6 @@ from .const import DOMAIN
 from .coordinator import OwletCoordinator
 from .entity import OwletBaseEntity
 
-SCAN_INTERVAL = timedelta(seconds=5)
 PARALLEL_UPDATES = 0
 
 
@@ -48,7 +46,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Owlet switch based on a config entry."""
-    coordinators: OwletCoordinator = hass.data[DOMAIN][config_entry.entry_id].values()
+    coordinators: list[OwletCoordinator] = list(
+        hass.data[DOMAIN][config_entry.entry_id].values()
+    )
 
     switches = []
     for coordinator in coordinators:

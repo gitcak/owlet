@@ -12,12 +12,12 @@ from pyowletapi.exceptions import (
 from pyowletapi.sock import Sock
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_EMAIL
+from homeassistant.const import CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN
+from .const import DOMAIN, POLLING_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,14 +26,18 @@ class OwletCoordinator(DataUpdateCoordinator):
     """Coordinator is responsible for querying the device at a specified route."""
 
     def __init__(
-        self, hass: HomeAssistant, sock: Sock, interval, entry: ConfigEntry
+        self,
+        hass: HomeAssistant,
+        sock: Sock,
+        interval: int | None,
+        entry: ConfigEntry,
     ) -> None:
         """Initialise a custom coordinator."""
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(seconds=interval),
+            update_interval=timedelta(seconds=interval or POLLING_INTERVAL),
         )
         self.sock = sock
         self.config_entry: ConfigEntry = entry
@@ -49,7 +53,7 @@ class OwletCoordinator(DataUpdateCoordinator):
                 )
         except OwletAuthenticationError as err:
             raise ConfigEntryAuthFailed(
-                f"Authentication failed for {self.config_entry.data[CONF_EMAIL]}"
+                f"Authentication failed for {self.config_entry.data[CONF_USERNAME]}"
             ) from err
         except (OwletError, OwletConnectionError) as err:
             raise UpdateFailed(err) from err
